@@ -1,0 +1,18 @@
+# 中国通史学习系统 - 依赖包
+
+# 核心框架
+streamlit>=1.28.0
+
+# 数据处理
+pandas>=2.0.0
+numpy>=1.24.0
+
+# 可视化
+plotly>=5.17.0
+matplotlib>=3.7.0
+
+# 数据库（可选）
+# sqlalchemy>=2.0.0
+
+# 工具
+python-dateutil>=2.8.0
