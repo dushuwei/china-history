@@ -11,6 +11,7 @@ sys.path.insert(0, str(project_root))
 
 from data.dynasties.dynasties_data import DYNASTIES
 from quiz.quiz_data import QUIZ_QUESTIONS
+from data.people.people_data import HISTORICAL_FIGURES
 
 # 页面配置
 st.set_page_config(
@@ -47,7 +48,7 @@ st.title("📚 中国通史学习系统")
 st.markdown("### 让历史学习更有趣、更高效")
 
 # 导航标签
-tab1, tab2, tab3, tab4 = st.tabs(["🏛️ 朝代总览", "⏳ 时间轴", "📝 知识测验", "📖 学习笔记"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["🏛️ 朝代总览", "👤 历史人物", "⏳ 时间轴", "📝 知识测验", "📖 学习笔记"])
 
 # === 标签1: 朝代总览 ===
 with tab1:
@@ -87,8 +88,62 @@ with tab1:
                 {', '.join(dynasty['major_events'])}
                 """)
 
-# === 标签2: 时间轴 ===
+# === 标签2: 历史人物 ===
 with tab2:
+    st.header("👤 历史人物")
+
+    st.markdown("浏览中国历史上的杰出人物，了解他们的生平事迹和伟大成就。")
+
+    # 人物分类筛选
+    categories = ["全部"] + list(set([p['category'] for p in HISTORICAL_FIGURES]))
+    selected_category = st.selectbox("选择人物类型", categories)
+
+    # 筛选人物
+    filtered_figures = HISTORICAL_FIGURES
+    if selected_category != "全部":
+        filtered_figures = [p for p in HISTORICAL_FIGURES if p['category'] == selected_category]
+
+    st.write(f"共有 {len(filtered_figures)} 位历史人物")
+
+    # 显示人物卡片
+    cols = st.columns(2)
+
+    for idx, person in enumerate(filtered_figures):
+        col_idx = idx % 2
+
+        with cols[col_idx]:
+            # 计算生卒年份显示
+            if person['birth_year'] and person['death_year']:
+                if person['birth_year'] < 0:
+                    lifespan = f"前{abs(person['birth_year'])}-前{abs(person['death_year'])}年" if person['death_year'] < 0 else f"前{abs(person['birth_year'])}-{person['death_year']}年"
+                else:
+                    lifespan = f"{person['birth_year']}-{person['death_year']}年"
+            else:
+                lifespan = "生卒年不详"
+
+            with st.expander(f"**{person['name']}** ({person['title']})", expanded=False):
+                st.markdown(f"""
+                **朝代**: {person['dynasty']}
+                **类型**: {person['category']}
+                **生卒**: {lifespan}
+
+                **人物简介**:
+                {person['biography']}
+
+                **主要成就**:
+                """)
+                for achievement in person['achievements']:
+                    st.markdown(f"- {achievement}")
+
+                if person['famous_quotes']:
+                    st.markdown("**名言警句**:")
+                    for quote in person['famous_quotes']:
+                        st.info(f"💬 {quote}")
+
+                st.markdown(f"**相关事件**: {', '.join(person['related_events'])}")
+
+# === 标签3: 时间轴 ===
+with tab3:
     st.header("⏳ 历史时间轴")
 
     st.info("🚧 时间轴可视化功能开发中...")
@@ -109,8 +164,8 @@ with tab2:
         </div>
         """, unsafe_allow_html=True)
 
-# === 标签3: 知识测验 ===
-with tab3:
+# === 标签4: 知识测验 ===
+with tab4:
     st.header("📝 历史知识测验")
 
     # 初始化会话状态
@@ -213,8 +268,8 @@ with tab3:
         st.session_state.answered = set()
         st.rerun()
 
-# === 标签4: 学习笔记 ===
-with tab4:
+# === 标签5: 学习笔记 ===
+with tab5:
     st.header("📖 学习笔记")
 
     st.info("🚧 笔记功能开发中...")
