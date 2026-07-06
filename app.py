@@ -12,6 +12,7 @@ sys.path.insert(0, str(project_root))
 from data.dynasties.dynasties_data import DYNASTIES
 from quiz.quiz_data import QUIZ_QUESTIONS
 from data.people.people_data import HISTORICAL_FIGURES
+from data.events.events_data import HISTORICAL_EVENTS
 
 # 页面配置
 st.set_page_config(
@@ -48,7 +49,7 @@ st.title("📚 中国通史学习系统")
 st.markdown("### 让历史学习更有趣、更高效")
 
 # 导航标签
-tab1, tab2, tab3, tab4, tab5 = st.tabs(["🏛️ 朝代总览", "👤 历史人物", "⏳ 时间轴", "📝 知识测验", "📖 学习笔记"])
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(["🏛️ 朝代总览", "👤 历史人物", "📜 历史事件", "⏳ 时间轴", "📝 知识测验", "📖 学习笔记"])
 
 # === 标签1: 朝代总览 ===
 with tab1:
@@ -142,8 +143,57 @@ with tab2:
 
                 st.markdown(f"**相关事件**: {', '.join(person['related_events'])}")
 
-# === 标签3: 时间轴 ===
+# === 标签3: 历史事件 ===
 with tab3:
+    st.header("📜 重大历史事件")
+
+    st.markdown("探索中国历史上的重大事件，了解它们的背景、经过和影响。")
+
+    # 事件分类筛选
+    event_categories = ["全部"] + list(set([e['category'] for e in HISTORICAL_EVENTS]))
+    selected_event_category = st.selectbox("选择事件类型", event_categories)
+
+    # 筛选事件
+    filtered_events = HISTORICAL_EVENTS
+    if selected_event_category != "全部":
+        filtered_events = [e for e in HISTORICAL_EVENTS if e['category'] == selected_event_category]
+
+    # 按时间排序
+    filtered_events = sorted(filtered_events, key=lambda x: x['year'])
+
+    st.write(f"共有 {len(filtered_events)} 个重大历史事件")
+
+    # 显示事件卡片
+    for event in filtered_events:
+        # 格式化年份显示
+        if event['year'] < 0:
+            year_display = f"公元前{abs(event['year'])}年"
+        else:
+            year_display = f"公元{event['year']}年"
+
+        # 重要程度星级
+        stars = "⭐" * event['significance']
+
+        with st.expander(f"**{event['title']}** ({year_display}) {stars}", expanded=False):
+            st.markdown(f"""
+            **时间**: {year_display}
+            **朝代**: {event['dynasty']}
+            **类型**: {event['category']}
+            **重要程度**: {stars} ({event['significance']}/5)
+
+            **事件描述**:
+            {event['description']}
+
+            **历史影响**:
+            {event['impact']}
+
+            **相关人物**: {', '.join(event['related_people'])}
+
+            **相关事件**: {', '.join(event['related_events'])}
+            """)
+
+# === 标签4: 时间轴 ===
+with tab4:
     st.header("⏳ 历史时间轴")
 
     st.info("🚧 时间轴可视化功能开发中...")
@@ -164,8 +214,8 @@ with tab3:
         </div>
         """, unsafe_allow_html=True)
 
-# === 标签4: 知识测验 ===
-with tab4:
+# === 标签5: 知识测验 ===
+with tab5:
     st.header("📝 历史知识测验")
 
     # 初始化会话状态
@@ -268,8 +318,8 @@ with tab4:
         st.session_state.answered = set()
         st.rerun()
 
-# === 标签5: 学习笔记 ===
-with tab5:
+# === 标签6: 学习笔记 ===
+with tab6:
     st.header("📖 学习笔记")
 
     st.info("🚧 笔记功能开发中...")
